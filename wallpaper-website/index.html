@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta name="google-adsense-account" content="ca-pub-3048929380986759">
+  adContainer.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3048929380986759"
+    data-ad-slot="1191726885" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+
+
+  <script>
+    (function (s) {
+      s.dataset.zone = '11921892', s.src = 'https://nap5k.com/tag.min.js'
+    })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))
+  </script>
+  <script>
+    (function (s) {
+      s.dataset.zone = '11714924', s.src = 'https://n6wxm.com/vignette.min.js'
+    })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))
+  </script>
+
+  <script src="https://5gvci.com/act/files/tag.min.js?z=11922177" data-cfasync="false" async></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3048929380986759"
+    crossorigin="anonymous"></script>
+  <script>
+    (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+
+  <meta name="monetag" content="309e74e244da021a25aaee4720286519">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aesthetic Wallpapers HD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="logo"><a href="index.html">✨ AestheticVault</a></div>
+    <ul class="nav-links">
+      <li><a href="index.html"><img src="Home_logo.png" width="30" height="30" alt="Home"></a></li>
+      <li><a href="https://instagram.com/wallpaperzwithme" target="_blank" rel="noopener"><img src="Insta_logo.png"
+            width="30" height="30" alt="Instagram"></a></li>
+    </ul>
+  </nav>
+  <div class="container">
+    <header class="hero">
+      <a href="index.html" id="backLink" class="back-link hidden">← All collections</a>
+      <span class="hero-badge" id="heroBadge">✨ Free HD Wallpapers</span>
+      <h1 id="pageTitle">Aesthetic HD Wallpapers</h1>
+      <p id="pageSubtitle">Browse the collections below.</p>
+    </header>
+    <div class="wallpaper-grid" id="wallpaperGrid">
+      <p class="empty-state" id="loadingState">Loading...</p>
+    </div>
+    <p class="empty-state hidden" id="emptyState">Nothing here yet.</p>
+  </div>
+  <footer class="site-footer">
+    <p>© <span id="year"></span> AestheticVault — made for wallpaper lovers.</p>
+  </footer>
+  <div id="unlockModal" class="modal hidden">
+    <div class="modal-content">
+      <button class="close-btn" id="closeModal">&times;</button>
+      <h2>Unlock this wallpaper</h2>
+      <p>Watch a short ad to reveal and download the full image.</p>
+      <div class="ad-container" id="adContainer">
+        <p class="ad-placeholder" id="adPlaceholderText">[ Ad unit will render here ]</p>
+      </div>
+      <button id="watchAdBtn" class="btn primary-btn">▶ Watch Ad to Unlock</button>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const postId = urlParams.get('id');
+    const grid = document.getElementById('wallpaperGrid');
+    const backLink = document.getElementById('backLink');
+    const heroBadge = document.getElementById('heroBadge');
+    const emptyState = document.getElementById('emptyState');
+    const loadingState = document.getElementById('loadingState');
+    async function loadPage() {
+      if (postId) {
+        await loadCollectionView(postId);
+      } else {
+        await loadHomepageView();
+      }
+      loadingState.classList.add('hidden');
+      document.getElementById('year').textContent = new Date().getFullYear();
+    }
+    async function loadHomepageView() {
+      const {
+        data: posts,
+        error
+      } = await supabaseClient
+        .from('posts')
+        .select('id, title, wallpapers(preview_url)')
+        .order('created_at', {
+          ascending: false
+        });
+      if (error || !posts || posts.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      posts.forEach(post => {
+        const cover = post.wallpapers[0] ? post.wallpapers[0].preview_url : '';
+        const card = document.createElement('a');
+        card.className = 'card collection-card';
+        card.href = `index.html?id=${post.id}`;
+        card.innerHTML = `
+          <div class="preview-wrap">
+            <img src="${cover}" alt="${post.title}" class="preview-img protected-img">
+          </div>
+          <h3>${post.title}</h3>
+          <p class="collection-count">${post.wallpapers.length} wallpaper${post.wallpapers.length !== 1 ? 's' : ''}</p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+    async function loadCollectionView(id) {
+      const {
+        data: post
+      } = await supabaseClient
+        .from('posts')
+        .select('title')
+        .eq('id', id)
+        .single();
+      const {
+        data: wallpapers,
+        error
+      } = await supabaseClient
+        .from('wallpapers')
+        .select('*')
+        .eq('post_id', id);
+      if (!post || error || !wallpapers || wallpapers.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      document.getElementById('pageTitle').innerText = post.title;
+      document.getElementById('pageSubtitle').innerText = "From this Instagram post — tap any image to unlock it.";
+      heroBadge.innerText = "📸 From my Instagram post";
+      backLink.classList.remove('hidden');
+      wallpapers.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="preview-wrap" data-clean="${item.image_url}">
+            <img src="${item.preview_url}" alt="${item.title || ''}" class="preview-img protected-img">
+            <div class="ad-overlay">
+              <span class="ad-overlay-label">🔒 Watch Ad to Unlock</span>
+            </div>
+          </div>
+          <h3>${item.title || ''}</h3>
+          <a class="btn success-btn download-link hidden" download>⬇ Download HD</a>
+        `;
+        grid.appendChild(card);
+      });
+    }
+    const modal = document.getElementById('unlockModal');
+    const closeModal = document.getElementById('closeModal');
+    const watchAdBtn = document.getElementById('watchAdBtn');
+    const adContainer = document.getElementById('adContainer');
+    let currentWrap = null;
+
+
+    grid.addEventListener('click', (e) => {
+      const overlay = e.target.closest('.ad-overlay');
+      if (overlay) {
+        currentWrap = overlay.closest('.preview-wrap');
+        modal.classList.remove('hidden');
+        watchAdBtn.disabled = false;
+        watchAdBtn.textContent = "▶ Watch Ad to Unlock";
+
+        adContainer.innerHTML = `<ins class="adsbygoogle"
+          style="display:block; width:100%; min-height:100px;"
+          data-ad-client="ca-pub-3048929380986759"
+          data-ad-slot="1191726885"
+          data-ad-format="auto"
+          data-full-width-responsive="true">
+      </ins>`;
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      }
+    });
+
+    
+    
+
+    closeModal.addEventListener('click', () => {
+      modal.classList.add('hidden');
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.add('hidden');
+      }
+    });
+
+    watchAdBtn.addEventListener('click', () => {
+
+      watchAdBtn.disabled = true;
+      watchAdBtn.textContent = "Loading ad...";
+      const wrapAtClickTime = currentWrap;
+      // Make sure the modal and ad container have measurable dimensions.
+      modal.classList.remove('hidden');
+
+
+
+      // Fresh AdSense unit each time the modal opens (required — AdSense
+      // errors if you push() into an <ins> that already rendered an ad)
+      adContainer.innerHTML = `<ins class="adsbygoogle"
+       style="display:block; width:100%; min-height:100px;"
+       data-ad-client="ca-pub-3048929380986759"
+       data-ad-slot="1191726885"
+       data-ad-format="auto"
+       data-full-width-responsive="true">
+  </ins>`;
+
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (error) {
+        console.error("AdSense initialization failed:", error);
+      }
+
+      setTimeout(() => {
+        const img = wrapAtClickTime.querySelector('.preview-img');
+        const overlay = wrapAtClickTime.querySelector('.ad-overlay');
+        img.src = wrapAtClickTime.dataset.clean;
+        overlay.classList.add('hidden');
+
+        const downloadBtn = wrapAtClickTime.closest('.card').querySelector('.download-link');
+        downloadBtn.href = wrapAtClickTime.dataset.clean;
+        downloadBtn.classList.remove('hidden');
+        modal.classList.add('hidden');
+      }, 5000);
+    });
+    loadPage();
+  </script>
+</body>
+
+</html>
